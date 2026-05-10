@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Room {
+  id        Int      @id @default(autoincrement())
+  slug      String   @unique
+  name      String
+  adminId   String?  // The guestId or userId of the room creator
+  canvas     Canvas?
+  status     String   @default("waiting") // waiting, active
+  isPublic   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Canvas {
+  id        String      @id @default(uuid())
+  roomId    Int         @unique
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  elements  Element[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Element {
+  id        Int      @id  @default(autoincrement())
+  canvasId  String      
+  canvas    Canvas   @relation(fields: [canvasId],references: [id], onDelete: Cascade)
+  type      String
+  data      Json
+  createdBy  String?    // Store name or ID as string
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([canvasId]) 
+}
